@@ -8,31 +8,31 @@ type Application = {
 };
 
 function App() {
-  const [applications, setApplications] = useState<Application[]>(() => {
-    const saved = localStorage.getItem("applications-react");
-    return saved ? JSON.parse(saved) : [
-      { id: 1, company: "PayPal", role: "AI/ML Engineer", status: "Applied" },
-      { id: 2, company: "ClearTax", role: "Integration Intern", status: "Applied" },
-      { id: 3, company: "TrueFoundry", role: "Backend Intern", status: "Applied" }
-    ];
-  });
+  const [applications, setApplications] = useState<Application[]>([]);
   const [company, setCompany] = useState("");
   const [role, setRole] = useState("");
   const [search, setSearch] = useState("");
 
-  useEffect(() => {
-    localStorage.setItem("applications-react", JSON.stringify(applications));
-  }, [applications]);
+ useEffect(() => {
+  fetch("http://localhost:3000/applications")
+    .then((response) => response.json())
+    .then((data) => setApplications(data));
+}, []);
+async function addApplication(event: React.FormEvent) {
+  event.preventDefault();
 
-  function addApplication(event: React.FormEvent) {
-    event.preventDefault();
-    setApplications([
-      ...applications,
-      { id: Date.now(), company: company, role: role, status: "Applied" }
-    ]);
-    setCompany("");
-    setRole("");
-  }
+  const response = await fetch("http://localhost:3000/applications", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ company: company, role: role })
+  });
+
+  const newApplication = await response.json();
+  setApplications([...applications, newApplication]);
+  setCompany("");
+  setRole("");
+}
+
 
   function deleteApplication(id: number) {
     setApplications(applications.filter((app) => app.id !== id));
